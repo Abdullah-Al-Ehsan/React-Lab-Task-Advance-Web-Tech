@@ -1,122 +1,107 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import DashboardHeader from "./components/DashboardHeader";
+import SearchBar from "./components/SearchBar";
+import SortControls from "./components/SortControls";
+import StudentCard from "./components/StudentCard";
+import { navbar } from "./data/navbar";
+import { students as studentsData } from "./data/students";
+import type { Student } from "./components/StudentCard";
+import type { SortOption } from "./components/StudentCard";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortOption>("default");
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setStudents(studentsData);
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleToggleFavorite = (id: string, isFavorite: boolean) => {
+    setFavoriteIds((prev) =>
+      isFavorite
+        ? [...prev.filter((x) => x !== id), id]
+        : prev.filter((x) => x !== id)
+    );
+  };
+
+  const q = query.trim().toLowerCase();
+  const filteredStudents = students.filter(
+    (stu) =>
+      stu.name.toLowerCase().includes(q) || stu.major.toLowerCase().includes(q)
+  );
+
+  const sortedStudents = [...filteredStudents].sort((a, b) => {
+    if (sortBy === "name") return a.name.localeCompare(b.name);
+    if (sortBy === "gpa") return b.gpa - a.gpa;
+    return 0;
+  });
+
+  const count = filteredStudents.length;
+  useEffect(() => {
+    if (loading) { document.title = "Dashboard — Loading..."; }
+    else { document.title = `Dashboard — ${count} ${count === 1 ? "Student" : "Students"}`; }
+  }, [loading, count]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <DashboardHeader
+        title="Student DashBoard"
+        tagline="All Student information in one place"
+        navbar={navbar}
+        favoriteCount={favoriteIds.length}
+      />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      {loading ? (
+        <div className="loading-wrapper">
+          <span
+            className="loading loading-ring loading-md"
+            style={{ color: "var(--accent)" }}
+          ></span>
+          <p>Loading students...</p>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      ) : (
+        <>
+          <div className="toolbar">
+            <SearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder="Search by name or major..."
+            />
+            <SortControls value={sortBy} onChange={setSortBy} />
+          </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {sortedStudents.length === 0 ? (
+            <p className="empty">No students match "{query}".</p>
+          ) : (
+            <div className="student-grid">
+              {sortedStudents.map((stu) => (
+                <StudentCard
+                  key={stu.id}
+                  id={stu.id}
+                  name={stu.name}
+                  avatar={stu.avatar}
+                  gpa={stu.gpa}
+                  major={stu.major}
+                  credits={stu.credits}
+                  courses={stu.courses}
+                  isFavorite={favoriteIds.includes(stu.id)}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
