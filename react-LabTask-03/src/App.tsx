@@ -5,6 +5,9 @@ import SortControls from "./components/SortControls";
 import StudentCard from "./components/StudentCard";
 import { navbar } from "./data/navbar";
 import { useStudents } from "./context/StudentContext";
+import AddStudentForm from "./components/AddStudentForm";
+
+
 
 function App() {
   const { loading, sortedStudents, query, favoriteIds } = useStudents();
@@ -34,6 +37,8 @@ function App() {
         </div>
       ) : (
         <>
+          <AddStudentForm />
+          
           <div className="toolbar">
             <SearchBar placeholder="Search by name or major..." />
             <SortControls />

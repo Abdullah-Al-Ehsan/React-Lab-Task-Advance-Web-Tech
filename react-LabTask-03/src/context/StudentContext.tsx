@@ -7,6 +7,7 @@ import type { Student, SortOption } from "../types";
 
 interface StudentContextValue {
   loading: boolean;
+  students: Student[];
   sortedStudents: Student[]; 
   query: string;
   setQuery: (query: string) => void;
@@ -54,7 +55,7 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <StudentContext.Provider
-      value={{ loading, sortedStudents, query, setQuery, sortBy, setSortBy, 
+      value={{ loading,   students, sortedStudents, query, setQuery, sortBy, setSortBy, 
         favoriteIds, toggleFavorite 
     }}
     > {children} </StudentContext.Provider>
