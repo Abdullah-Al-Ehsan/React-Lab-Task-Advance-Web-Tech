@@ -7,6 +7,7 @@ import { students as studentsData } from "./data/students";
 import type { Student } from "./components/StudentCard";
 
 
+
 function App() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,6 +28,14 @@ function App() {
       stu.name.toLowerCase().includes(q) || stu.major.toLowerCase().includes(q)
   );
 
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+
+  const handleToggleFavorite = (id: string, isFavorite: boolean) => {
+    setFavoriteIds((prev) =>
+      isFavorite ? [...prev.filter((x) => x !== id), id] : prev.filter((x) => x !== id)
+    );
+  };
+
 
   return (
 
@@ -35,6 +44,8 @@ function App() {
         title="Student DashBoard"
         tagline="All Student information in one place"
         navbar={navbar}
+        favoriteCount={favoriteIds.length}
+
       />
 
       {loading ? (
@@ -56,12 +67,15 @@ function App() {
           {filteredStudents.length === 0 ? (
             <p className="empty">No students match "{query}".</p>
           ) : (
-            <main className="student-grid">
-              {filteredStudents.map((stu) => (
-                <StudentCard key={stu.id}  id={stu.id} name={stu.name} avatar={stu.avatar}   gpa={stu.gpa}
-                  major={stu.major}  credits={stu.credits} courses={stu.courses} />
-              ))}
-            </main>
+            <div className="student-grid">
+              {
+                filteredStudents.map((stu) => (
+                  <StudentCard key={stu.id} id={stu.id} name={stu.name} avatar={stu.avatar}
+                    gpa={stu.gpa} major={stu.major} credits={stu.credits} courses={stu.courses}
+                    isFavorite={favoriteIds.includes(stu.id)} onToggleFavorite={handleToggleFavorite} />
+                ))
+              }
+            </div>
           )}
         </div>
       )}

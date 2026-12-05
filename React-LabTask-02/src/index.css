@@ -224,6 +224,115 @@ p {
 
 
 
+
+
+
+
+.search-bar {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 12px 44px 12px 18px;
+  font: inherit;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-bar input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.empty {
+  padding: 48px 0;
+  text-align: center;
+}
+
+
+
+
+/* ---------- Favorite ---------- */
+.card {
+  position: relative;
+}
+
+.fav-btn {
+   position: absolute;
+  top: 14px;
+  right: 14px;          /* back to the original position */
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 0 2px;   /* left padding pushes the heart right */
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s, color 0.15s, background 0.15s;
+}
+
+.fav-btn:hover {
+  transform: scale(1.1);
+}
+
+.fav-btn.active {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  border-color: #e11d48;
+}
+
+.fav-count {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  border-radius: 999px;
+}
+
+
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 44px; 
+}
+
+
+
+
 @media (max-width: 480px) {
   .student-grid {
     grid-template-columns: 1fr;
