@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, useEffect, type ChangeEvent, type FormEvent } from "react";
 import { useStudents } from "../context/StudentContext";
 import type { Student } from "../types";
+
 
 interface FormValues {
   fullName: string;
@@ -55,7 +56,7 @@ const validate = (v: FormValues, existingIds: string[]): FormErrors => {
   return errors;
 };
 
-// Turns the form text into a real Student object
+
 const buildStudent = (v: FormValues): Student => {
   const id = v.id.trim();
   const courses = v.courses
@@ -90,16 +91,8 @@ interface FormFieldProps {
 }
 
 
-const FormField = ({
-  label,
-  name,
-  value,
-  error,
-  placeholder,
-  inputMode,
-  wide,
-  onChange,
-}: FormFieldProps) => {
+const FormField = ({ label, name, value, error, placeholder, inputMode,wide, onChange} 
+    : FormFieldProps) => {
   return (
     <div className={`field ${wide ? "full" : ""}`}>
       <label htmlFor={name}>{label}</label>
@@ -125,21 +118,33 @@ const FormField = ({
 };
 
 const AddStudentForm = () => {
-  const { students } = useStudents();
+  const { students, addStudent } = useStudents();
   const existingIds = students.map((s) => s.id);
 
   const [values, setValues] = useState<FormValues>(emptyValues);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [notification, setNotification] = useState<string | null>(null);
+
+  // Auto-dismiss the notification after 3 seconds
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = setTimeout(() => setNotification(null), 3000);
+    return () => clearTimeout(timer);
+  }, [notification]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const next = { ...values, [name]: value };
     setValues(next);
-
-    
-
     if (submitted) setErrors(validate(next, existingIds));
+  };
+
+  const resetForm = () => {
+    setValues(emptyValues);
+    setErrors({});
+    setSubmitted(false);
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -150,75 +155,79 @@ const AddStudentForm = () => {
     setErrors(foundErrors);
     if (Object.keys(foundErrors).length > 0) return;
 
-
-    console.log("Valid student:", buildStudent(values));
-  };
-
-  const handleClear = () => {
-    setValues(emptyValues);
-    setErrors({});
-    setSubmitted(false);
+    const newStudent = buildStudent(values);
+    addStudent(newStudent);
+    resetForm();
+    setNotification(`${newStudent.name} (${newStudent.id}) was added successfully.`);
   };
 
   return (
-    <form className="add-student" onSubmit={handleSubmit} noValidate>
-      <h3>Add Student</h3>
+    <>
+      <form className="add-student" onSubmit={handleSubmit} noValidate>
+        <h3>Add Student</h3>
 
-      <div className="form-grid">
-        <FormField
-          label="Full Name"
-          name="fullName"
-          value={values.fullName}
-          error={errors.fullName}
-          placeholder="e.g. Nusrat Jahan"
-          onChange={handleChange}
-        />
-        <FormField
-          label="Student ID"
-          name="id"
-          value={values.id}
-          error={errors.id}
-          placeholder="e.g. 24-34571-1"
-          inputMode="numeric"
-          onChange={handleChange}
-        />
-        <FormField
-          label="Major"
-          name="major"
-          value={values.major}
-          error={errors.major}
-          placeholder="e.g. Computer Science"
-          onChange={handleChange}
-        />
-        <FormField
-          label="GPA"
-          name="gpa"
-          value={values.gpa}
-          error={errors.gpa}
-          placeholder="0 - 4.0"
-          inputMode="decimal"
-          onChange={handleChange}
-        />
-        <FormField
-          label="Courses (comma-separated)"
-          name="courses"
-          value={values.courses}
-          error={errors.courses}
-          placeholder="e.g. Algorithms, Databases, Networks"
-          wide
-          onChange={handleChange}
-        />
-      </div>
+        <div className="form-grid">
+          <FormField
+            label="Full Name"
+            name="fullName"
+            value={values.fullName}
+            error={errors.fullName}
+            placeholder="e.g. Nusrat Jahan"
+            onChange={handleChange}
+          />
+          <FormField
+            label="Student ID"
+            name="id"
+            value={values.id}
+            error={errors.id}
+            placeholder="e.g. 24-34571-1"
+            inputMode="numeric"
+            onChange={handleChange}
+          />
+          <FormField
+            label="Major"
+            name="major"
+            value={values.major}
+            error={errors.major}
+            placeholder="e.g. Computer Science"
+            onChange={handleChange}
+          />
+          <FormField
+            label="GPA"
+            name="gpa"
+            value={values.gpa}
+            error={errors.gpa}
+            placeholder="0 - 4.0"
+            inputMode="decimal"
+            onChange={handleChange}
+          />
+          <FormField
+            label="Courses (comma-separated)"
+            name="courses"
+            value={values.courses}
+            error={errors.courses}
+            placeholder="e.g. Algorithms, Databases, Networks"
+            wide
+            onChange={handleChange}
+          />
+        </div>
 
-      <div className="form-actions">
-        <button type="submit" className="form-submit">
-          Add Student
-        </button>
-        <button type="button" className="form-reset" onClick={handleClear}>
-          Clear
-        </button>
-      </div>
-    </form>
+        <div className="form-actions">
+          <button type="submit" className="form-submit">
+            Add Student
+          </button>
+          <button type="button" className="form-reset" onClick={resetForm}>
+            Clear
+          </button>
+        </div>
+      </form>
+
+      {notification && (
+        <div className="toast" role="status">
+          ✓ {notification}
+        </div>
+      )}
+    </>
   );
 };
 

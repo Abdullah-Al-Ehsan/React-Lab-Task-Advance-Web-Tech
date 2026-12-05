@@ -9,6 +9,7 @@ interface StudentContextValue {
   loading: boolean;
   students: Student[];
   sortedStudents: Student[]; 
+  addStudent: (student: Student) => void;  
   query: string;
   setQuery: (query: string) => void;
   sortBy: SortOption;
@@ -43,6 +44,11 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
   };
 
 
+  const addStudent = (student: Student) => {
+       setStudents((prev) => [...prev, student]);
+   };
+
+
   const q = query.trim().toLowerCase();
   const sortedStudents = students.filter(
       (stu) =>
@@ -55,7 +61,7 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <StudentContext.Provider
-      value={{ loading,   students, sortedStudents, query, setQuery, sortBy, setSortBy, 
+      value={{ loading,   students, sortedStudents, addStudent, query, setQuery, sortBy, setSortBy, 
         favoriteIds, toggleFavorite 
     }}
     > {children} </StudentContext.Provider>
