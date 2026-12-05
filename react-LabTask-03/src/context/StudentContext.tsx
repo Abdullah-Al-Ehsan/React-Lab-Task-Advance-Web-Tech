@@ -64,5 +64,6 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
 export const useStudents = () => {
   const ctx = useContext(StudentContext);
+  if (!ctx) throw new Error("useStudents must be used inside StudentProvider");
   return ctx;
 };

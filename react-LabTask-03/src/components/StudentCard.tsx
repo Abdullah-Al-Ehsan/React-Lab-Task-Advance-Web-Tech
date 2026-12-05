@@ -1,52 +1,19 @@
-import { useState } from "react";
 import CourseTag from "./CourseTag";
 import StatBadge from "./StatBadge";
 import { CiHeart } from "react-icons/ci";
 import { FaHeart } from "react-icons/fa";
-export type SortOption = "default" | "name" | "gpa";
+import { useStudents } from "../context/StudentContext";
+import type { Student } from "../types";
 
-
-
-
-export interface Student {
-    name: string,
-    id: string,
-    avatar: string,
-    gpa: number,
-    major: string,
-    credits: number,
-    courses: {
-        name: string,
-        color: string
-    }[]
-}
-
-
-interface StudentCardProps extends Student {
-    isFavorite: boolean;
-    onToggleFavorite: (id: string, isFavorite: boolean) => void;
-}
-
-
-
-
-const StudentCard = ({ name, id, avatar, gpa, major, credits, courses, isFavorite,
-    onToggleFavorite, }: StudentCardProps) => {
-
-
-    const [favorite, setFavorite] = useState(isFavorite);
-    const handleToggle = () => {
-        const next = !favorite;
-        setFavorite(next);
-        onToggleFavorite(id, next);
-    };
+const StudentCard = ({ name, id, avatar, gpa, major, credits, courses }: Student) => {
+    const { favoriteIds, toggleFavorite } = useStudents();
+    const favorite = favoriteIds.includes(id);
 
     return (
-
         <div className="card">
             <button type="button"
                 className={`fav-btn ${favorite ? "active" : ""}`}
-                onClick={handleToggle}
+                onClick={() => toggleFavorite(id)}
                 aria-pressed={favorite}
                 aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
             >  {favorite ? <FaHeart /> : <CiHeart />}
@@ -73,7 +40,6 @@ const StudentCard = ({ name, id, avatar, gpa, major, credits, courses, isFavorit
                 }
             </div>
         </div>
-
     );
 };
 

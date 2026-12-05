@@ -1,26 +1,25 @@
+import { useStudents } from "../context/StudentContext";
 
 interface SearchBarProps {
-    value: string;
-    onChange: (value: string) => void;
     placeholder?: string;
 }
 
-const SearchBar = ({ value, onChange, placeholder = "Search...",
-}: SearchBarProps) => {
+const SearchBar = ({ placeholder = "Search..." }: SearchBarProps) => {
+    const { query, setQuery } = useStudents();
 
     return (
         <div className="search-bar">
             <input
                 type="text"
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 placeholder={placeholder}
             />
-            {value && (
+            {query && (
                 <button
                     type="button"
                     className="search-clear"
-                    onClick={() => onChange("")}
+                    onClick={() => setQuery("")}
                     aria-label="Clear search"
                 > x </button>
             )}
