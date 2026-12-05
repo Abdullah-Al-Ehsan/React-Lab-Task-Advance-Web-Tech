@@ -1,0 +1,985 @@
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\components\CourseTag.tsx ==========
+
+
+
+
+interface CourseTagProps {
+
+    courseName : string , 
+    color : string
+}
+
+const CourseTag = ( { courseName , color } : CourseTagProps ) => {
+    
+    return (
+        <div className="course-tag" style={ {color:color} }>
+            <p> {courseName} </p>
+        </div>
+    );
+};
+
+export default CourseTag;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\components\DashboardHeader.tsx ==========
+
+import { FaHeart } from "react-icons/fa";
+import { useContext } from "react";
+import { ThemeContext } from "../context/ThemeContext";
+import { IoMdMoon } from "react-icons/io";
+import { IoIosSunny } from "react-icons/io";
+
+
+
+interface DashBoard {
+    title: string,
+    tagline: string,
+    navbar: { label: string; href: string }[],
+    favoriteCount: number
+
+}
+
+const DashboardHeader = ({ title, tagline, navbar, favoriteCount }: DashBoard) => {
+
+
+    const themeCtx = useContext(ThemeContext);
+    if (!themeCtx) throw new Error("DashboardHeader must be used inside ThemeProvider");
+    const { theme, toggleTheme } = themeCtx;
+
+    return (
+        <div className="dashboard-header">
+            <div className="header-text">
+                <h2>{title}</h2>
+                <h4>{tagline}</h4>
+            </div>
+
+            <div className="nav">
+                {
+                    navbar.map((nav, idx) => <a key={idx} href={nav.href}> {nav.label} </a>)
+                }
+            </div>
+            <div className="fav-count">
+                <FaHeart /> Favorites: {favoriteCount}
+            </div>
+
+            <button
+                type="button"
+                className="theme-toggle"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            >
+                 {theme === "light" ? <IoMdMoon /> : <IoIosSunny />}
+            </button>
+
+        </div>
+    );
+};
+
+export default DashboardHeader;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\components\SearchBar.tsx ==========
+
+
+interface SearchBarProps {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+}
+
+const SearchBar = ({ value, onChange, placeholder = "Search...",
+}: SearchBarProps) => {
+
+    return (
+        <div className="search-bar">
+            <input
+                type="text"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder={placeholder}
+            />
+            {value && (
+                <button
+                    type="button"
+                    className="search-clear"
+                    onClick={() => onChange("")}
+                    aria-label="Clear search"
+                > x </button>
+            )}
+        </div>
+    );
+};
+
+export default SearchBar;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\components\SortControls.tsx ==========
+
+import type { SortOption } from "./StudentCard"
+
+export interface SortControlsProps {
+  value: SortOption;
+  onChange: (option: SortOption) => void;
+}
+
+const options: { key: SortOption; label: string }[] = [
+  { key: "default", label: "Default" },
+  { key: "name", label: "Name (A-Z)" },
+  { key: "gpa", label: "GPA (High-Low)" },
+];
+
+const SortControls = ({ value, onChange }: SortControlsProps) => {
+  return (
+    <div className="sort-controls">
+      <span className="sort-label">Sort by:</span>
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          className={`sort-btn ${value === option.key ? "active" : ""}`}
+          onClick={() => onChange(option.key)}
+          aria-pressed={value === option.key}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+export default SortControls;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\components\StatBadge.tsx ==========
+
+
+
+interface StatBadgeProps {
+    label: string,
+    value : string | number
+}
+
+const StatBadge = ( {label, value} : StatBadgeProps ) => {
+    return (
+        <div className="stat-badge">
+            <span className="stat-label"> {label} </span>
+            <span className="stat-value"> {value} </span>
+        </div>
+    );
+};
+
+export default StatBadge;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\components\StudentCard.tsx ==========
+
+import { useState } from "react";
+import CourseTag from "./CourseTag";
+import StatBadge from "./StatBadge";
+import { CiHeart } from "react-icons/ci";
+import { FaHeart } from "react-icons/fa";
+export type SortOption = "default" | "name" | "gpa";
+
+
+
+
+export interface Student {
+    name: string,
+    id: string,
+    avatar: string,
+    gpa: number,
+    major: string,
+    credits: number,
+    courses: {
+        name: string,
+        color: string
+    }[]
+}
+
+
+interface StudentCardProps extends Student {
+    isFavorite: boolean;
+    onToggleFavorite: (id: string, isFavorite: boolean) => void;
+}
+
+
+
+
+const StudentCard = ({ name, id, avatar, gpa, major, credits, courses, isFavorite,
+    onToggleFavorite, }: StudentCardProps) => {
+
+
+    const [favorite, setFavorite] = useState(isFavorite);
+    const handleToggle = () => {
+        const next = !favorite;
+        setFavorite(next);
+        onToggleFavorite(id, next);
+    };
+
+    return (
+
+        <div className="card">
+            <button type="button"
+                className={`fav-btn ${favorite ? "active" : ""}`}
+                onClick={handleToggle}
+                aria-pressed={favorite}
+                aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+            >  {favorite ? <FaHeart /> : <CiHeart />}
+            </button>
+
+            <div className="profile">
+                <img className="avatar" src={avatar} alt={`${name}'s avatar`} />
+                <div className="info">
+                    <p> Name: {name} </p>
+                    <p> Id: {id} </p>
+                    <p> Major: {major} </p>
+                </div>
+            </div>
+
+            <div className="stats">
+                <StatBadge label="GPA" value={gpa.toFixed(2)}></StatBadge>
+                <StatBadge label="Credits" value={credits}></StatBadge>
+            </div>
+
+            <div className="courses">
+                {
+                    courses.map((course, idx) =>
+                        <CourseTag key={idx} courseName={course.name} color={course.color} />)
+                }
+            </div>
+        </div>
+
+    );
+};
+
+export default StudentCard;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\context\ThemeContext.tsx ==========
+
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useEffect, useState, type ReactNode } from "react";
+
+export type Theme = "light" | "dark";
+
+interface ThemeContextValue {
+  theme: Theme;
+  toggleTheme: () => void;
+}
+
+export const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+export const ThemeProvider = ({ children }: { children: ReactNode }) => {
+  const [theme, setTheme] = useState<Theme>(() =>
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+  );
+
+  
+  
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () =>
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\data\navbar.ts ==========
+
+
+
+
+export const navbar = [
+  { label: 'Dashboard', href: '#dashboard' },
+  { label: 'Students', href: '#students' },
+  { label: 'Courses', href: '#courses' },
+  { label: 'Reports', href: '#reports' },
+]
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\data\students.ts ==========
+
+
+
+export const students = [
+  {
+    id: '22-12345-3',
+    name: 'Abdulla Al Ehsan',
+    avatar: 'https://w7.pngwing.com/pngs/761/629/png-transparent-donald-trump-united-states-transparency-donald-trump-celebrities-television-hand.png',
+    gpa: 3.60,
+    major: 'Computer Science & Engineering',
+    credits: 140,
+    courses: [
+      { name: 'Database Systems', color: '#4f46e5' },
+      { name: 'Graph Theory', color: '#059669' },
+      { name: 'Advance Web Tech', color: '#d97706' },
+    ],
+  },
+  {
+    id: '23-23456-2',
+    name: 'Maria Sultana',
+    avatar: 'https://i.pravatar.cc/150?img=5',
+    gpa: 3.92,
+    major: 'Software Engineering',
+    credits: 98,
+    courses: [
+      { name: 'Algorithms', color: '#dc2626' },
+      { name: 'Operating Systems', color: '#0891b2' },
+    ],
+  },
+    {
+    id: '24-34567-1',
+    name: 'Cristiano Ronaldo',
+    avatar: 'https://upload.wikimedia.org/wikipedia/commons/3/3c/Cristiano_Ronaldo.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original',
+    gpa: 3.85,
+    major: 'Sports Science',
+    credits: 120,
+    courses: [
+      { name: 'Physical Training', color: '#dc2626' },
+      { name: 'Sports Psychology', color: '#0891b2' },
+      { name: 'Nutrition Science', color: '#059669' },
+    ],
+  },
+  {
+    id: '24-34568-2',
+    name: 'Lionel Messi',
+    avatar: 'https://images.mubicdn.net/images/cast_member/511484/cache-353260-1531030458/image-w856.jpg?',
+    gpa: 3.95,
+    major: 'Sports Management',
+    credits: 115,
+    courses: [
+      { name: 'Team Management', color: '#4f46e5' },
+      { name: 'Sports Analytics', color: '#d97706' },
+    ],
+  },
+  {
+    id: '24-34569-3',
+    name: 'Lina Wagner',
+    avatar: 'https://i.pravatar.cc/150?img=21',
+    gpa: 3.45,
+    major: 'Computer Science',
+    credits: 105,
+    courses: [
+      { name: 'Data Structures', color: '#0891b2' },
+      { name: 'Web Development', color: '#059669' },
+    ],
+  },
+  {
+    id: '24-34570-1',
+    name: 'Nusrat Jahan',
+    avatar: 'https://i.pravatar.cc/150?img=10',
+    gpa: 3.78,
+    major: 'Information Technology',
+    credits: 112,
+    courses: [
+      { name: 'Cyber Security', color: '#dc2626' },
+      { name: 'Database Systems', color: '#4f46e5' },
+    ],
+  },
+
+];
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\App.tsx ==========
+
+import { useEffect, useState } from "react";
+import DashboardHeader from "./components/DashboardHeader";
+import SearchBar from "./components/SearchBar";
+import SortControls from "./components/SortControls";
+import StudentCard from "./components/StudentCard";
+import { navbar } from "./data/navbar";
+import { students as studentsData } from "./data/students";
+import type { Student } from "./components/StudentCard";
+import type { SortOption } from "./components/StudentCard";
+
+function App() {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<SortOption>("default");
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setStudents(studentsData);
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleToggleFavorite = (id: string, isFavorite: boolean) => {
+    setFavoriteIds((prev) =>
+      isFavorite
+        ? [...prev.filter((x) => x !== id), id]
+        : prev.filter((x) => x !== id)
+    );
+  };
+
+  const q = query.trim().toLowerCase();
+  const filteredStudents = students.filter(
+    (stu) =>
+      stu.name.toLowerCase().includes(q) || stu.major.toLowerCase().includes(q)
+  );
+
+  const sortedStudents = [...filteredStudents].sort((a, b) => {
+    if (sortBy === "name") return a.name.localeCompare(b.name);
+    if (sortBy === "gpa") return b.gpa - a.gpa;
+    return 0;
+  });
+
+  const count = filteredStudents.length;
+  useEffect(() => {
+    if (loading) { document.title = "Dashboard — Loading..."; }
+    else { document.title = `Dashboard — ${count} ${count === 1 ? "Student" : "Students"}`; }
+  }, [loading, count]);
+
+  return (
+    <div className="app">
+      <DashboardHeader
+        title="Student DashBoard"
+        tagline="All Student information in one place"
+        navbar={navbar}
+        favoriteCount={favoriteIds.length}
+      />
+
+      {loading ? (
+        <div className="loading-wrapper">
+          <span
+            className="loading loading-ring loading-md"
+            style={{ color: "var(--accent)" }}
+          ></span>
+          <p>Loading students...</p>
+        </div>
+      ) : (
+        <>
+          <div className="toolbar">
+            <SearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder="Search by name or major..."
+            />
+            <SortControls value={sortBy} onChange={setSortBy} />
+          </div>
+
+          {sortedStudents.length === 0 ? (
+            <p className="empty">No students match "{query}".</p>
+          ) : (
+            <div className="student-grid">
+              {sortedStudents.map((stu) => (
+                <StudentCard
+                  key={stu.id}
+                  id={stu.id}
+                  name={stu.name}
+                  avatar={stu.avatar}
+                  gpa={stu.gpa}
+                  major={stu.major}
+                  credits={stu.credits}
+                  courses={stu.courses}
+                  isFavorite={favoriteIds.includes(stu.id)}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default App;
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\index.css ==========
+
+@import "tailwindcss";
+@plugin "daisyui";
+
+
+
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #f7f7fa;
+  --surface: #ffffff;
+  --border: #e5e4e7;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --shadow: rgba(0, 0, 0, 0.08) 0 10px 15px -3px,
+    rgba(0, 0, 0, 0.04) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  font: 16px/150% var(--sans);
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+ :root[data-theme="dark"] {
+  --text: #9ca3af;
+  --text-h: #f3f4f6;
+  --bg: #16171d;
+  --surface: #1f2028;
+  --border: #2e303a;
+  --accent: #c084fc;
+  --accent-bg: rgba(192, 132, 252, 0.15);
+  --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px,
+    rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  color-scheme: dark;
+}
+}
+
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.dashboard-header h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--text-h);
+}
+
+.dashboard-header h4 {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav a:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--accent-bg);
+  background: var(--border);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.info .name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+
+
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  background: var(--accent-bg);
+  border-radius: 12px;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+
+
+
+.courses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.course-tag {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+
+
+.loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 64px 0;
+}
+
+
+
+
+
+
+
+.search-bar {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 12px 44px 12px 18px;
+  font: inherit;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-bar input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.empty {
+  padding: 48px 0;
+  text-align: center;
+}
+
+
+
+
+/* ---------- Favorite ---------- */
+.card {
+  position: relative;
+}
+
+.fav-btn {
+   position: absolute;
+  top: 14px;
+  right: 14px;          /* back to the original position */
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 0 2px;   /* left padding pushes the heart right */
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s, color 0.15s, background 0.15s;
+}
+
+.fav-btn:hover {
+  transform: scale(1.1);
+}
+
+.fav-btn.active {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  border-color: #e11d48;
+}
+
+.fav-count {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  border-radius: 999px;
+}
+
+
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 44px; 
+}
+
+
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.toolbar .search-bar {
+  flex: 1 1 280px;
+  margin-bottom: 0;
+}
+
+.sort-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sort-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sort-btn {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.sort-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sort-btn.active {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+
+.theme-toggle {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+
+@media (max-width: 480px) {
+  .student-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\src\main.tsx ==========
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx';
+import { ThemeProvider } from './context/ThemeContext.tsx';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
+)
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\eslint.config.js ==========
+
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+])
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\index.html ==========
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>react-labtask-03</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+========== D:\Academics\2026-Fall\Adv Webtech\Lectures-Files\Final\React-Lab-Task\react-LabTask-03\vite.config.ts ==========
+
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
