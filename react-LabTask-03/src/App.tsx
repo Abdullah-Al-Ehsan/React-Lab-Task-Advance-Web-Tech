@@ -38,14 +38,16 @@ function App() {
       ) : (
         <>
           <AddStudentForm />
-          
+
           <div className="toolbar">
             <SearchBar placeholder="Search by name or major..." />
             <SortControls />
           </div>
 
           {sortedStudents.length === 0 ? (
-            <p className="empty">No students match "{query}".</p>
+            <p className="empty">
+              {query ? `No students match "${query}".` : "No students yet. Add one above."}
+            </p>
           ) : (
             <div className="student-grid">
               {sortedStudents.map((stu) => (

@@ -549,6 +549,29 @@ p {
 
 
 
+.remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e11d48;
+  background: transparent;
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.remove-btn:hover {
+  background: rgba(225, 29, 72, 0.1);
+  border-color: #e11d48;
+}
+
+
 
 @media (max-width: 480px) {
   .student-grid {

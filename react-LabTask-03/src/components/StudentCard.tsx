@@ -1,13 +1,19 @@
 import CourseTag from "./CourseTag";
 import StatBadge from "./StatBadge";
 import { CiHeart } from "react-icons/ci";
-import { FaHeart } from "react-icons/fa";
+import { FaHeart, FaTrash } from "react-icons/fa";
 import { useStudents } from "../context/StudentContext";
 import type { Student } from "../types";
 
 const StudentCard = ({ name, id, avatar, gpa, major, credits, courses }: Student) => {
-    const { favoriteIds, toggleFavorite } = useStudents();
+    const { favoriteIds, toggleFavorite, removeStudent } = useStudents();
     const favorite = favoriteIds.includes(id);
+
+    const handleRemove = () => {
+        if (window.confirm(`Remove ${name} from the dashboard?`)) {
+            removeStudent(id);
+        }
+    };
 
     return (
         <div className="card">
@@ -39,6 +45,10 @@ const StudentCard = ({ name, id, avatar, gpa, major, credits, courses }: Student
                         <CourseTag key={idx} courseName={course.name} color={course.color} />)
                 }
             </div>
+
+            <button type="button" className="remove-btn" onClick={handleRemove}>
+                <FaTrash /> Remove Student
+            </button>
         </div>
     );
 };
