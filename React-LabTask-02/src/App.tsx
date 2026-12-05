@@ -37,6 +37,17 @@ function App() {
   };
 
 
+  const count = filteredStudents.length;
+  useEffect(() => {
+    if (loading) {
+      document.title = "Dashboard — Loading...";
+    }
+    else {
+      document.title =  `Dashboard — ${count} ${count === 1 ? "Student" : "Students"}`;
+    }
+  }, [loading, count]);
+
+
   return (
 
     <div className="app">
